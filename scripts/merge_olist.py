@@ -39,6 +39,7 @@ def build_final_dataset(df):
         "region": df["customer_state"],
         "client": df["customer_unique_id"],
         "order_id": df["order_id"],
+        "order_item_id": df["order_item_id"]
     })
     return final
 
