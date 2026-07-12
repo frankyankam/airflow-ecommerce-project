@@ -70,6 +70,7 @@ services:
       - AIRFLOW__CORE__EXECUTOR=LocalExecutor
       - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres/airflow
       - _PIP_ADDITIONAL_REQUIREMENTS=pymongo pandas
+      - PYTHONPATH=/opt/airflow
     depends_on:
       - postgres
     ports:
@@ -84,6 +85,8 @@ services:
       - ./dags:/opt/airflow/dags
       - ./logs:/opt/airflow/logs
       - ./data:/opt/airflow/data
+      - ./scripts:/opt/airflow/scripts
+
   # Airflow Scheduler
   airflow-scheduler:
     image: apache/airflow:2.6.3
@@ -92,6 +95,7 @@ services:
       - AIRFLOW__CORE__EXECUTOR=LocalExecutor
       - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres/airflow
       - _PIP_ADDITIONAL_REQUIREMENTS=pymongo pandas
+      - PYTHONPATH=/opt/airflow
     depends_on:
       - postgres
       - airflow-webserver
@@ -104,6 +108,7 @@ services:
     - ./dags:/opt/airflow/dags
     - ./logs:/opt/airflow/logs
     - ./data:/opt/airflow/data
+    - ./scripts:/opt/airflow/scripts
 volumes:
   postgres-data:
   mysql-data:
