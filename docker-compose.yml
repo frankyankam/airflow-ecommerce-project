@@ -50,7 +50,9 @@ services:
       - mongo
 
   jenkins:
-    image: jenkins/jenkins:lts
+    build:
+      context: ./docker
+      dockerfile: Dockerfile.jenkins
     container_name: jenkins
     user: root
     ports:
