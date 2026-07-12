@@ -90,7 +90,7 @@ def evolution_mensuelle(df):
     df["date"] = pd.to_datetime(df["date"])
     df["mois"] = df["date"].dt.to_period("M").astype(str)
 
-    resultat = (
+    resultat = ( 
         df.groupby("mois")["montant"]
         .sum()
         .round(2)
@@ -100,14 +100,3 @@ def evolution_mensuelle(df):
     )
 
     return resultat.to_dict(orient="records")
-
-def detail_categorie(df, categorie):
-    # calcule le detail d'une seule categorie de produit
-    # utilise par le dynamic task mapping du DAG
-    sous_ensemble = df[df["produit"] == categorie]
-
-    return {
-        "categorie": categorie,
-        "sales": int(len(sous_ensemble)),
-        "revenue": float(round(sous_ensemble["montant"].sum(), 2)),
-    }
