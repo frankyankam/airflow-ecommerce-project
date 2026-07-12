@@ -88,16 +88,18 @@ def ecommerce_sales_pipeline():
         }
 
     @task
-    def obtenir_top_10_categories(kpis: dict):
-        # prepare la liste utilisee par le dynamic task mapping
-        return [item["produit"] for item in kpis["top_produits"]]
+    def obtenir_top_10_categories_detail(kpis: dict):
+        # on reprend les donnees deja calculees dans ca_par_categorie
+        # plutot que de relire le csv, on filtre juste sur les 10 categories du top
+        noms_top_10 = {item["produit"] for item in kpis["top_produits"]}
+        return [cat for cat in kpis["categories"] if cat["categorie"] in noms_top_10]
 
     @task
-    def analyser_categorie(categorie: str):
-        # etape 9, tache dynamique, une execution par categorie du top 10
-        df_valide = pd.read_csv(FICHIER_VALIDE_TEMP)
-        return detail_categorie(df_valide, categorie)
-
+    def analyser_categorie(categorie_data: dict):
+        # etape 9, tache dynamique, aucune lecture de fichier ici
+        # la donnee est deja recue directement via xcom
+        return categorie_data
+    
     @task(trigger_rule="all_done")
     def generer_rapport():
         # etape 11, genere un rapport final quel que soit le chemin suivi
@@ -160,8 +162,8 @@ def ecommerce_sales_pipeline():
     chemin_arret = arret_propre()
     kpis = calculer_indicateurs()
 
-    top_categories = obtenir_top_10_categories(kpis)
-    details = analyser_categorie.expand(categorie=top_categories)
+    top_categories = obtenir_top_10_categories_detail(kpis)
+    details = analyser_categorie.expand(categorie_data=top_categories)
 
     rapport = generer_rapport()
     stockage = stocker_mongodb(rapport)
